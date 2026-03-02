@@ -1,0 +1,117 @@
+Analysis of Your Requirements
+Your project involves:
+
+Voice-based AI agent with Slovak language support
+Multi-platform messaging (Telegram primary)
+Speech-to-text processing
+Conversational AI with clarification capabilities
+Instagram automation (scheduling, content management)
+Interactive workflow with user confirmation
+Optimal Professional Prompt
+PROJECT BRIEF: Voice-Controlled AI Agent for Social Media Automation
+
+Core Objective:
+Develop an intelligent automation system that accepts voice commands (primarily Slovak language) through messaging platforms and executes social media management tasks with conversational interaction and validation.
+
+Technical Requirements:
+
+Voice Input Processing:
+
+Implement speech-to-text engine with Slovak language support (evaluate: Google Speech-to-Text API, Azure Speech Services, or Whisper AI for Slovak accuracy)
+Handle audio message input from Telegram (primary) with extensibility for other platforms
+Implement confidence scoring to detect unclear transcriptions
+Conversational AI Layer:
+
+Deploy LLM-based agent (GPT-4, Claude, or similar) with Slovak language capabilities
+Implement multi-turn conversation handling
+Build validation loops: agent asks clarifying questions when intent confidence < threshold
+Confirm actions before execution with user-friendly summaries
+Maintain conversation context throughout task completion
+Automation Orchestration:
+
+Evaluate n8n vs alternatives (Make.com, Zapier, custom Node.js) for:
+Telegram webhook integration
+Speech-to-text API connectivity
+LLM API integration
+Instagram API workflow complexity
+Implement workflow state management
+Instagram Integration:
+
+Connect to Instagram Graph API (Meta Business account required)
+Implement post scheduling functionality
+Handle media upload (photos/videos)
+Support caption generation and hashtag management
+Time zone-aware scheduling
+Error Handling & User Experience:
+
+Speech recognition failure → request voice re-recording or text input
+API failures → notify user with clear error messages
+Ambiguous commands → ask specific clarification questions
+Confirmation workflow before posting/scheduling
+Initial Implementation Scope:
+
+Telegram bot accepting voice messages
+Slovak speech-to-text conversion
+AI agent understanding Instagram posting tasks
+Schedule single Instagram post with image and caption
+User confirmation at each critical step
+Success Criteria:
+User says: "Naplánuj mi príspevok na Instagram zajtra o 10:00 s týmito fotkami"
+→ System transcribes, confirms details, uploads media, schedules post, confirms completion
+
+Technical Stack Recommendation Needed For:
+
+Speech-to-text service (Slovak language quality critical)
+Orchestration platform (n8n feasibility assessment)
+Instagram API implementation approach
+Conversation state management
+Hosting/deployment strategy
+Deliverables:
+
+Architecture design with technology choices justified
+Proof of concept: Telegram → Voice → Text → AI confirmation loop
+Instagram API integration with scheduling
+Documentation for extending to additional platforms
+
+
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+
+# Django Settings
+DEBUG=True
+SECRET_KEY=df1rd6465e4rg1ev61erfwe1fth1z6h5156h1tg61er51rgh
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Telegram Bot
+TELEGRAM_BOT_TOKEN=8252222349:AAGoTNfSnmTssfZ9DHuVMpdd_DwRmkfgmEg
+TELEGRAM_WEBHOOK_URL=https://your-domain.com/api/telegram/webhook/
+
+# Speech-to-Text Service (Choose one or multiple)
+# Google Cloud Speech
+GOOGLE_APPLICATION_CREDENTIALS=path/to/service-account-key.json
+
+# OpenAI (for Whisper API)
+OPENAI_API_KEY=your-openai-api-key
+
+# AI Agent (Choose your preferred LLM)
+# OpenAI GPT
+OPENAI_MODEL=gpt-4-turbo-preview
+
+# Anthropic Claude
+ANTHROPIC_API_KEY=your-anthropic-api-key
+ANTHROPIC_MODEL=claude-3-sonnet-20240229
+
+# Instagram
+INSTAGRAM_USERNAME=your-instagram-username
+INSTAGRAM_PASSWORD=your-instagram-password
+# Note: For production, use Instagram Graph API with Business account
+INSTAGRAM_USE_GRAPH_API=False
+INSTAGRAM_ACCESS_TOKEN=your-graph-api-token
+
+# Celery & Redis
+CELERY_BROKER_URL=redis://localhost:6379/0
+CELERY_RESULT_BACKEND=redis://localhost:6379/0
+
+# Application Settings
+DEFAULT_LANGUAGE=sk
+SPEECH_CONFIDENCE_THRESHOLD=0.75

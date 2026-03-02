@@ -1,0 +1,42 @@
+# Django Framework
+Django==5.0.2
+djangorestframework==3.14.0
+django-environ==0.11.2
+
+# Telegram Bot
+python-telegram-bot==20.8
+
+# Speech-to-Text Services
+openai-whisper  # FREE offline - RECOMMENDED (better accuracy)
+SpeechRecognition==3.10.1
+
+# AI/LLM Integration
+groq==0.4.2  # Free tier: 14,400 requests/day - JEDINÝ používaný LLM provider!
+
+# Google Calendar API
+google-api-python-client==2.108.0
+google-auth-httplib2==0.1.1
+google-auth-oauthlib==1.1.0
+
+# Instagram API
+instagrapi==2.0.0
+
+# Task Queue
+celery==5.3.6
+redis==5.0.1
+django-celery-beat==2.6.0
+django-celery-results==2.5.1
+
+# Utilities
+requests==2.31.0
+python-dotenv==1.0.1
+Pillow==10.2.0
+pydub==0.25.1
+pytz==2024.1
+python-dateutil==2.8.2
+
+# Development
+pytest==8.0.0
+pytest-django==4.8.0
+black==24.2.0
+flake8==7.0.0
