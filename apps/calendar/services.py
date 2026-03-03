@@ -99,9 +99,13 @@ class GoogleCalendarService:
         Skontroluj či je používateľ autentifikovaný
         """
         try:
+            logger.info(f"Checking authentication for user {self.telegram_user_id}")
             creds = self._get_credentials()
-            return creds is not None
-        except:
+            result = creds is not None
+            logger.info(f"Authentication result for user {self.telegram_user_id}: {result}")
+            return result
+        except Exception as e:
+            logger.error(f"Error checking authentication for user {self.telegram_user_id}: {e}")
             return False
     
     def create_event(
@@ -232,8 +236,9 @@ class GoogleCalendarService:
         try:
             service = self._get_service()
             
-            # Time range
-            now = datetime.now()
+            # Time range with timezone
+            from datetime import timezone
+            now = datetime.now(timezone.utc)
             time_max = now + timedelta(days=days_ahead)
             
             # Query events

@@ -20,13 +20,26 @@ class Command(BaseCommand):
         parser.add_argument(
             '--redirect-uri',
             type=str,
-            default='urn:ietf:wg:oauth:2.0:oob',
-            help='OAuth redirect URI (default: manual code entry)'
+            default=None,
+            help='OAuth redirect URI (if not set, will try to use NGROK_URL from settings)'
         )
     
     def handle(self, *args, **options):
         user_id = options['telegram_user_id']
         redirect_uri = options['redirect_uri']
+        
+        # If no redirect URI specified, try to use NGROK_URL
+        if not redirect_uri:
+            if hasattr(settings, 'NGROK_URL') and settings.NGROK_URL:
+                redirect_uri = f"{settings.NGROK_URL}/calendar/oauth/callback/"
+                self.stdout.write(f"📡 Používam ngrok URL: {redirect_uri}\n")
+            else:
+                self.stdout.write(self.style.ERROR(
+                    '❌ NGROK_URL nie je nastavená!\n'
+                    '   Pridaj do .env: NGROK_URL=https://your-ngrok-url.ngrok-free.dev\n'
+                    '   Alebo použi --redirect-uri parameter\n'
+                ))
+                return
         
         self.stdout.write(f"\n🔐 Autorizácia Google Calendar pre používateľa {user_id}\n")
         
@@ -72,7 +85,8 @@ class Command(BaseCommand):
             self.stdout.write(self.style.HTTP_INFO(f"\n{auth_url}\n"))
             self.stdout.write("2. Prihlás sa do Google účtu")
             self.stdout.write("3. Potvrď prístup k Calendar API")
-            self.stdout.write("4. Skopíruj authorization code\n")
+            self.stdout.write("4. Budeš presmerovaný na callback stránku")
+            self.stdout.write("5. Skopíruj authorization code z tej stránky\n")
             
             # Get authorization code from user
             code = input("📝 Vlož authorization code: ").strip()

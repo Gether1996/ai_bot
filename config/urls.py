@@ -11,6 +11,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/telegram/', include('apps.bot.urls')),
     path('api/instagram/', include('apps.instagram.urls')),
+    path('calendar/', include('apps.calendar.urls')),
 ]
 
 if settings.DEBUG:

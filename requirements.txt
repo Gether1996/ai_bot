@@ -7,11 +7,10 @@ django-environ==0.11.2
 python-telegram-bot==20.8
 
 # Speech-to-Text Services
-openai-whisper  # FREE offline - RECOMMENDED (better accuracy)
-SpeechRecognition==3.10.1
+openai-whisper
 
 # AI/LLM Integration
-groq==0.4.2  # Free tier: 14,400 requests/day - JEDINÝ používaný LLM provider!
+groq==0.4.2
 
 # Google Calendar API
 google-api-python-client==2.108.0

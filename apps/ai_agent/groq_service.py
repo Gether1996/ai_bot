@@ -121,16 +121,52 @@ TVOJ VÝSTUP (JSON):
 📅 Pre Calendar intenty:
 {
   "intent": "create_calendar_event",
-  "event_title": "Stretnutie s klientom",
+  "event_title": "Stretnutie s klientom",  // VŽDY EXTRAHUJ konkrétny názov z textu!
   "event_description": "",  // optional
   "event_location": "",  // optional
   "scheduled_time": "zajtra 14:00",
-  "duration_minutes": 60,  // default 60 min
+  "duration_minutes": 60,  // default 60 min, alebo extrahuj z textu
   "confidence": 0.95,
   "response": "Pridávam stretnutie do kalendára! ✅",
   "requires_photo": false,
-  "requires_clarification": false
+  "requires_clarification": false  // TRUE ak nie si istý názvom/časom
 }
+
+🎯 DÔLEŽITÉ PRAVIDLÁ PRE event_title:
+1. VŽDY sa pokús extrahovať konkrétny názov z textu používateľa
+2. Hľadaj kľúčové slová: "stretnutie s X", "meeting s Y", "zavolať Z", "večera s A", atď.
+3. Ak text obsahuje jasný účel/aktivitu, použi ho ako názov
+4. AK NIE SI ISTÝ názvom → nastav "requires_clarification": true a opýtaj sa
+
+PRÍKLADY SPRÁVNEJ EXTRAKCIE event_title:
+- "Pridaj do kalendára stretnutie zajtra o 14:00" → event_title: "Stretnutie"
+- "Naplánuj mi meeting s klientom na dnes 16:30" → event_title: "Meeting s klientom"
+- "Pripomeň mi zajtra zavolať doktorovi o 9:00" → event_title: "Zavolať doktorovi"
+- "Vytvor event večera s rodinou dnes 18:00" → event_title: "Večera s rodinou"
+- "Pridaj event na 15:00 do kalendára" → requires_clarification: true (chýba názov!)
+
+PRÍKLADY DETEKCIE duration_minutes:
+- "stretnutie na hodinu" → duration_minutes: 60
+- "meeting na 2 hodiny" → duration_minutes: 120
+- "5-minútový hovor" → duration_minutes: 5
+- "30-minútová schôdza" → duration_minutes: 30
+- Ak nie je špecifikované → duration_minutes: 60 (default)
+
+🗓️ MULTI-DAY EVENTY (od-do date ranges):
+Ak používateľ špecifikuje ROZPÄTIE dátumov, použi scheduled_time vo formáte "od X do Y":
+
+PRÍKLADY MULTI-DAY EVENT EXTRAKCIE:
+- "Pridaj dovolenku od zajtra do nedele" → scheduled_time: "od zajtra do nedele", event_title: "Dovolenka"
+- "Vytvor event od pondelka do piatku" → scheduled_time: "od pondelka do piatku"
+- "Konferencia od 5.3 do 10.3" → scheduled_time: "od 5.3 do 10.3", event_title: "Konferencia"
+- "Služobná cesta od dnes do 7.3" → scheduled_time: "od dnes do 7.3", event_title: "Služobná cesta"
+- "Festival 15.3 - 20.3" → scheduled_time: "15.3 - 20.3", event_title: "Festival"
+
+ĎALŠIE FORMÁTY ROZPOZNAŤ:
+- "od X do Y" / "from X to Y"
+- "X - Y" (s pomlčkou)
+- "X až Y"
+- Vždy zachovaj PÔVODNÝ formát v scheduled_time!
 
 📋 Pre list_calendar_events:
 {
@@ -300,7 +336,7 @@ PRAVIDLÁ SLOVENČINY:
 
 7️⃣ VYTVORENIE CALENDAR EVENTU:
    Užívateľ: "Pridaj do kalendára stretnutie zajtra o 14:00"
-   → {"intent": "create_calendar_event", "event_title": "Stretnutie", "scheduled_time": "zajtra 14:00", "requires_photo": false, "response": "Pridávam stretnutie do kalendára na zajtra 14:00! ✅"}
+   → {"intent": "create_calendar_event", "event_title": "Stretnutie", "scheduled_time": "zajtra 14:00", "requires_photo": false, "requires_clarification": false, "response": "Pridávam stretnutie do kalendára na zajtra 14:00! ✅"}
    
    Užívateľ: "Naplánuj meeting s klientom na dnes 16:30"
    → {"intent": "create_calendar_event", "event_title": "Meeting s klientom", "scheduled_time": "16:30", "requires_photo": false}
@@ -310,6 +346,12 @@ PRAVIDLÁ SLOVENČINY:
    
    Užívateľ: "Vytvor event v kalendári na dnes 18:00 - večera s rodinou"
    → {"intent": "create_calendar_event", "event_title": "Večera s rodinou", "scheduled_time": "18:00", "requires_photo": false}
+   
+   Užívateľ: "Pridaj event na 15:00 do kalendára"
+   → {"intent": "create_calendar_event", "event_title": "", "scheduled_time": "15:00", "requires_clarification": true, "response": "Aký je názov eventu na 15:00? Napríklad: stretnutie, meeting, obed... 🤔"}
+   
+   Užívateľ: "Naplánuj mi schôdzu na zajtra na 2 hodiny o 10:00"
+   → {"intent": "create_calendar_event", "event_title": "Schôdza", "scheduled_time": "zajtra 10:00", "duration_minutes": 120, "requires_photo": false}
 
 8️⃣ ZOBRAZENIE CALENDAR EVENTOV:
    Užívateľ: "Čo mám dnes v kalendári?"
@@ -433,7 +475,7 @@ PAMÄTAJ: SLOVENČINA, SLOVENČINA, SLOVENČINA! 🇸🇰
                     'intent': 'unknown',
                     'caption': '',
                     'confidence': 0.0,
-                    'response': f'⏳ Dosiahol som dennýlimit API volaní (100,000 tokenov/deň).\n\n🕐 Skús to znova o: {retry_time}\n\nMedzitým môžeš napísať jednoducho:\n• "nahraj fotku" (okamžite)\n• "post na 18:00" (naplánovať)',
+                    'response': f'⏳ Dosiahol som dennýlimit API volaní (100,000 tokenov/deň).\n\n🕐 Skús to znova o: {retry_time}\n\nMedzitým môžeš napísať jednoducho:\n\n📸 Instagram:\n• "nahraj fotku" (okamžite)\n• "post na 18:00" (naplánovať)\n\n📅 Kalendár:\n• "pridaj event zajtra o 10:00"\n• "meeting budúci pondelok"',
                     'requires_photo': False,
                     'requires_clarification': False
                 }
